@@ -5,6 +5,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.gobazar.loginui.FastScreen
+import com.example.gobazar.loginui.LoginScreen
+import com.example.gobazar.loginui.SignupScreen
 
 @Composable
 fun NavaGationUI() {
@@ -21,11 +23,11 @@ fun NavaGationUI() {
         }
 
         composable(Screen.LoginScreen.route) {
-//            LoginScreen(navController)
+            LoginScreen(navController)
         }
 
         composable(Screen.SignUpScreen.route) {
-//            SignUpScreen(navController)
+            SignupScreen(navController)
         }
 
         composable(Screen.ForgateScreen.route) {
