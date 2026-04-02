@@ -3,6 +3,8 @@ package com.example.gobazar.loginui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -10,17 +12,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.gobazar.R
 import com.example.gobazar.navagationscreen.Screen
+import com.example.gobazar.repo_viewmodel.AuthViewModel
 
 @Composable
-fun LoginScreen(navController: NavController) {
+fun LoginScreen(viewModel: AuthViewModel,navController: NavController) {
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
+    val loginSuccess by viewModel.loginSuccess
+    val isLoading by viewModel.isLoading
+    val message by viewModel.message
+
+    LaunchedEffect(loginSuccess) {
+        if (loginSuccess) {
+            navController.navigate(Screen.HomeScreen.route) {
+                popUpTo(Screen.LoginScreen.route) { inclusive = true }
+            }
+        }
+    }
+
 
     Box(
         modifier = Modifier
@@ -37,7 +54,7 @@ fun LoginScreen(navController: NavController) {
             shape = RoundedCornerShape(20.dp),
             elevation = CardDefaults.cardElevation(8.dp),
             colors = CardDefaults.cardColors(
-                containerColor = colorResource(id = R.color.background)
+                containerColor = colorResource(id = R.color.card_backround)
             )
         ) {
 
@@ -58,7 +75,9 @@ fun LoginScreen(navController: NavController) {
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it .take(20)},
-                    label = { Text("Email") },
+                    label = { Text("Email") }
+
+                    ,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -70,7 +89,8 @@ fun LoginScreen(navController: NavController) {
                     onValueChange = { password = it.take(10) },
                     label = { Text("Password") },
                     visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -78,8 +98,13 @@ fun LoginScreen(navController: NavController) {
                 // Login Button
                 Button(
                     onClick = {
-                        // TODO: Handle login
+
+                        viewModel.login(email,password)
+
+
+
                     },
+                    enabled = !isLoading,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Login")
@@ -94,6 +119,19 @@ fun LoginScreen(navController: NavController) {
                 }) {
                     Text("Don't have an account? Sign Up")
                 }
+
+
+                if (isLoading) {
+                    CircularProgressIndicator()
+                }
+
+                // Error message
+                if (message.isNotEmpty()) {
+                    Text(
+                        text = message,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
     }
@@ -105,6 +143,6 @@ fun LoginScreen(navController: NavController) {
 @Composable
 fun LoginUI() {
     val navController = rememberNavController()
-    LoginScreen(navController)
+//    LoginScreen(navController)
 //    FastScreen()
 }
